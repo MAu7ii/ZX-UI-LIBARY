@@ -1,6 +1,5 @@
 --[[
-    Z X UI Library - Ultra Premium Edition
-    Advanced Glassmorphism & Custom Icon System
+    Z X UI Library - Ultra Clean & Premium Edition
 ]]
 
 local CoreGui = game:GetService("CoreGui")
@@ -25,7 +24,7 @@ end
 function ZX:CreateWindow(config)
     config = config or {}
     local title = config.Title or "Z X | Ultimate Hub"
-    local subTitle = config.SubTitle or "v3.0" -- تم تصحيح الخطأ هنا بنجاح
+    local subTitle = config.SubTitle or "v3.0"
     local size = config.Size or UDim2.fromOffset(580, 410)
     local toggleKey = config.ToggleKey or Enum.KeyCode.RightShift
 
@@ -34,7 +33,6 @@ function ZX:CreateWindow(config)
     ScreenGui.ResetOnSpawn = false
     protectGui(ScreenGui)
 
-    -- الإطار الرئيسي بتصميم زجاجي عميق وفخم جداً
     local MainFrame = Instance.new("Frame")
     MainFrame.Name = "MainFrame"
     MainFrame.Size = size
@@ -53,7 +51,6 @@ function ZX:CreateWindow(config)
     MainStroke.Thickness = 1.5
     MainStroke.Parent = MainFrame
 
-    -- شريط العنوان
     local TopBar = Instance.new("Frame")
     TopBar.Size = UDim2.new(1, 0, 0, 45)
     TopBar.BackgroundTransparency = 1
@@ -70,7 +67,6 @@ function ZX:CreateWindow(config)
     TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
     TitleLabel.Parent = TopBar
 
-    -- نظام السحب والإفلات
     local dragging, dragInput, dragStart, startPos
     TopBar.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -104,7 +100,6 @@ function ZX:CreateWindow(config)
         end
     end)
 
-    -- الشريط الجانبي للتبويبات
     local Sidebar = Instance.new("ScrollingFrame")
     Sidebar.Size = UDim2.new(0, 150, 1, -55)
     Sidebar.Position = UDim2.new(0, 10, 0, 50)
@@ -120,7 +115,6 @@ function ZX:CreateWindow(config)
     SidebarLayout.Padding = UDim.new(0, 6)
     SidebarLayout.Parent = Sidebar
 
-    -- حاوية المحتوى
     local ContainerHolder = Instance.new("Frame")
     ContainerHolder.Size = UDim2.new(1, -175, 1, -55)
     ContainerHolder.Position = UDim2.new(0, 165, 0, 50)
@@ -244,7 +238,6 @@ function ZX:CreateWindow(config)
         function tabObj:CreateToggle(tglConfig)
             local name = tglConfig.Name or "Toggle"
             local default = tglConfig.Default or false
-            val = tglConfig.Callback or function() end
             local callback = tglConfig.Callback or function() end
             local state = default
 
@@ -255,6 +248,53 @@ function ZX:CreateWindow(config)
             ToggleFrame.TextColor3 = Color3.fromRGB(200, 200, 220)
             ToggleFrame.TextSize = 13
             ToggleFrame.Font = Enum.Font.GothamMedium
+            ToggleFrame.TextXAlignment = Enum.TextXAlignment.Left
+            ToggleFrame.Parent = TabPage
+
+            local tCorner = Instance.new("UICorner")
+            tCorner.CornerRadius = UDim.new(0, 6)
+            tCorner.Parent = ToggleFrame
+
+            local Indicator = Instance.new("Frame")
+            Indicator.Size = UDim2.fromOffset(36, 18)
+            Indicator.Position = UDim2.new(1, -44, 0.5, -9)
+            Indicator.BackgroundColor3 = state and Color3.fromRGB(110, 50, 220) or Color3.fromRGB(35, 35, 45)
+            Indicator.Parent = ToggleFrame
+
+            local iCorner = Instance.new("UICorner")
+            iCorner.CornerRadius = UDim.new(1, 0)
+            iCorner.Parent = Indicator
+
+            local Circle = Instance.new("Frame")
+            Circle.Size = UDim2.fromOffset(14, 14)
+            Circle.Position = state and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
+            Circle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            Circle.Parent = Indicator
+
+            local cCorner = Instance.new("UICorner")
+            cCorner.CornerRadius = UDim.new(1, 0)
+            cCorner.Parent = Circle
+
+            ToggleFrame.MouseButton1Click:Connect(function()
+                state = not state
+                local targetColor = state and Color3.fromRGB(110, 50, 220) or Color3.fromRGB(35, 35, 45)
+                local targetPos = state and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
+                
+                TweenService:Create(Indicator, TweenInfo.new(0.2), {BackgroundColor3 = targetColor}):Play()
+                TweenService:Create(Circle, TweenInfo.new(0.2), {Position = targetPos}):Play()
+                
+                pcall(callback, state)
+            end)
+        end
+
+        return tabObj
+    end
+
+    return windowObj
+end
+
+return ZX
+t.GothamMedium
             ToggleFrame.TextXAlignment = Enum.TextXAlignment.Left
             ToggleFrame.Parent = TabPage
 
