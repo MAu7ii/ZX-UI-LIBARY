@@ -25,7 +25,7 @@ end
 function ZX:CreateWindow(config)
     config = config or {}
     local title = config.Title or "Z X | Ultimate Hub"
-    local subTitle = config.SubTitle + "v3.0" or "v3.0"
+    local subTitle = config.SubTitle or "v3.0" -- تم تصحيح الخطأ هنا بنجاح
     local size = config.Size or UDim2.fromOffset(580, 410)
     local toggleKey = config.ToggleKey or Enum.KeyCode.RightShift
 
@@ -133,7 +133,6 @@ function ZX:CreateWindow(config)
     }
 
     function windowObj:CreateTab(tabConfig)
-        -- دعم تمرير اسم مباشر أو جدول يحتوي على الاسم والأيقونة
         local tabName = type(tabConfig) == "table" and tabConfig.Name or tabConfig
         local iconAsset = type(tabConfig) == "table" and tabConfig.Icon or nil
 
@@ -143,7 +142,7 @@ function ZX:CreateWindow(config)
         local TabButton = Instance.new("TextButton")
         TabButton.Size = UDim2.new(1, 0, 0, 36)
         TabButton.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
-        TabButton.Text = "        " .. tabName -- ترك مسافة للأيقونة
+        TabButton.Text = "        " .. tabName
         TabButton.TextColor3 = Color3.fromRGB(140, 140, 170)
         TabButton.TextSize = 13
         TabButton.Font = Enum.Font.GothamMedium
@@ -154,7 +153,6 @@ function ZX:CreateWindow(config)
         TabCorner.CornerRadius = UDim.new(0, 6)
         TabCorner.Parent = TabButton
 
-        -- إذا تم تمرير أيقونة حقيقية (Image ID)
         if iconAsset then
             local IconImage = Instance.new("ImageLabel")
             IconImage.Size = UDim2.fromOffset(18, 18)
@@ -163,11 +161,6 @@ function ZX:CreateWindow(config)
             IconImage.Image = iconAsset
             IconImage.ImageColor3 = Color3.fromRGB(140, 140, 170)
             IconImage.Parent = TabButton
-            
-            -- تحديث لون الأيقونة عند التبديل
-            TabButton.MouseButton1Click:Connect(function()
-                -- يتم التحكم بها في أسفل الكود
-            end)
         end
 
         local TabPage = Instance.new("ScrollingFrame")
@@ -251,12 +244,64 @@ function ZX:CreateWindow(config)
         function tabObj:CreateToggle(tglConfig)
             local name = tglConfig.Name or "Toggle"
             local default = tglConfig.Default or false
+            val = tglConfig.Callback or function() end
             local callback = tglConfig.Callback or function() end
             local state = default
 
             local ToggleFrame = Instance.new("TextButton")
             ToggleFrame.Size = UDim2.new(1, 0, 0, 36)
             ToggleFrame.BackgroundColor3 = Color3.fromRGB(16, 16, 22)
+            ToggleFrame.Text = "  " .. name
+            ToggleFrame.TextColor3 = Color3.fromRGB(200, 200, 220)
+            ToggleFrame.TextSize = 13
+            ToggleFrame.Font = Enum.Font.GothamMedium
+            ToggleFrame.TextXAlignment = Enum.TextXAlignment.Left
+            ToggleFrame.Parent = TabPage
+
+            local tCorner = Instance.new("UICorner")
+            tCorner.CornerRadius = UDim.new(0, 6)
+            tCorner.Parent = ToggleFrame
+
+            local Indicator = Instance.new("Frame")
+            Indicator.Size = UDim2.fromOffset(36, 18)
+            Indicator.Position = UDim2.new(1, -44, 0.5, -9)
+            Indicator.BackgroundColor3 = state and Color3.fromRGB(110, 50, 220) or Color3.fromRGB(35, 35, 45)
+            Indicator.Parent = ToggleFrame
+
+            local iCorner = Instance.new("UICorner")
+            iCorner.CornerRadius = UDim.new(1, 0)
+            iCorner.Parent = Indicator
+
+            Circle = Instance.new("Frame")
+            Circle.Size = UDim2.fromOffset(14, 14)
+            Circle.Position = state and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
+            Circle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            Circle.Parent = Indicator
+
+            local cCorner = Instance.new("UICorner")
+            cCorner.CornerRadius = UDim.new(1, 0)
+            cCorner.Parent = Circle
+
+            ToggleFrame.MouseButton1Click:Connect(function()
+                state = not state
+                local targetColor = state and Color3.fromRGB(110, 50, 220) or Color3.fromRGB(35, 35, 45)
+                local targetPos = state and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
+                
+                TweenService:Create(Indicator, TweenInfo.new(0.2), {BackgroundColor3 = targetColor}):Play()
+                TweenService:Create(Circle, TweenInfo.new(0.2), {Position = targetPos}):Play()
+                
+                pcall(callback, state)
+            end)
+        end
+
+        return tabObj
+    end
+
+    return windowObj
+end
+
+return ZX
+ oggleFrame.BackgroundColor3 = Color3.fromRGB(16, 16, 22)
             ToggleFrame.Text = "  " .. name
             ToggleFrame.TextColor3 = Color3.fromRGB(200, 200, 220)
             ToggleFrame.TextSize = 13
